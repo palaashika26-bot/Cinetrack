@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CineTrack</string>
+    <string name="title_all_movies">All Movies</string>
+    <string name="title_add_movie">Add New Movie</string>
+    <string name="title_watchlist">My Watchlist</string>
+    <string name="title_watched">Watched Movies</string>
+    <string name="title_favourites">Favourite Movies</string>
+</resources>
