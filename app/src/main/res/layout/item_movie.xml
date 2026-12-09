@@ -31,7 +31,8 @@
                 android:text="Movie Title"
                 android:textColor="@color/gold_accent"
                 android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:paddingTop="30dp"/>
 
             <ImageView
                 android:id="@+id/btnFavourite"
