@@ -457,7 +457,7 @@ Default templates referenced from the manifest. They control what Android's Auto
 29. **No tests.** `ExampleUnitTest` only asserts `2 + 2 == 4`. Add DB tests with Robolectric/instrumentation and a couple of Espresso flows.
 30. **The `.idea/` folder is committed.** IDE state churns the repo and causes merge conflicts. Add `.idea/` to `.gitignore` and `git rm -r --cached .idea`.
 31. **README absent.** Add one with screenshots, features, build instructions, and a link to the APK release.
-32. **No app-specific launcher icon** — the default Android robot icons are used.
+32. **No app-specific launcher icon** — the default Android robot icons were used. **(Fixed: custom gold play-mark icon generated for all densities + adaptive/monochrome variants.)**
 33. **No CI.** A GitHub Actions workflow running `./gradlew assembleDebug lintDebug` on push would catch breakage.
 34. **Release is a debug APK.** Configure a signing config (or use Play App Signing) and publish a signed `release` APK/AAB.
 
@@ -496,6 +496,8 @@ The lint report lives at `app/build/reports/lint-results-debug.html` (also `.txt
 | `item_movie.xml` | Star touch target 32dp → 48dp (icon stays 32dp via padding); replaced API-26-only `paddingHorizontal/Vertical` and `layout_marginHorizontal/Vertical`. |
 | `activity_add_movie.xml` | Back arrow touch target 32dp → 48dp. |
 | `activity_{main,watchlist,watched,favourite}.xml` | Nav bar `paddingVertical` → `paddingTop`/`paddingBottom`; RecyclerView bottom padding 88dp so the FAB no longer covers the last row. |
+| `mipmap-*/ic_launcher*.webp` | Replaced the default robot icon with a custom gold play-mark icon (48/72/96/144/192 px, square + round). |
+| `drawable/ic_launcher_{background,foreground,monochrome}.xml`, `mipmap-anydpi-v26/*` | Adaptive icon (Android 8+) and monochrome themed icon (Android 13+); `monochrome` now points at a dedicated one-colour vector. |
 
 Verification after the changes:
 - `.\gradlew.bat :app:assembleDebug` — **BUILD SUCCESSFUL**

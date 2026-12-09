@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Single-colour alpha mask for Android 13+ themed icons -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M25.6,54a28.4,28.4 0 1,0 56.8,0a28.4,28.4 0 1,0 -56.8,0"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5.4" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M46,40L46,68L72,54Z" />
+</vector>
