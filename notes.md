@@ -496,8 +496,9 @@ The lint report lives at `app/build/reports/lint-results-debug.html` (also `.txt
 | `item_movie.xml` | Star touch target 32dp → 48dp (icon stays 32dp via padding); replaced API-26-only `paddingHorizontal/Vertical` and `layout_marginHorizontal/Vertical`. |
 | `activity_add_movie.xml` | Back arrow touch target 32dp → 48dp. |
 | `activity_{main,watchlist,watched,favourite}.xml` | Nav bar `paddingVertical` → `paddingTop`/`paddingBottom`; RecyclerView bottom padding 88dp so the FAB no longer covers the last row. |
-| `mipmap-*/ic_launcher*.webp` | Replaced the default robot icon with a custom gold play-mark icon (48/72/96/144/192 px, square + round). |
-| `drawable/ic_launcher_{background,foreground,monochrome}.xml`, `mipmap-anydpi-v26/*` | Adaptive icon (Android 8+) and monochrome themed icon (Android 13+); `monochrome` now points at a dedicated one-colour vector. |
+| `mipmap-*/ic_launcher*.webp` | Replaced the default robot icon with a custom red **CineTrack** wordmark on black (48/72/96/144/192 px, square + round). |
+| `drawable/ic_launcher_foreground.xml`, `values/ic_launcher_background.xml`, `mipmap-anydpi-v26/*` | Adaptive icon (Android 8+) built from the wordmark foreground and black background; `monochrome` reuses the foreground for Android 13+ themed icons. |
+| `app/src/main/ic_launcher-playstore.png` | 512×512 source image kept in the module for future Play Store uploads. |
 
 Verification after the changes:
 - `.\gradlew.bat :app:assembleDebug` — **BUILD SUCCESSFUL**
@@ -529,8 +530,9 @@ cd C:\Users\Aashi\AndroidStudioProjects\Cinetrack
 
 Or open the folder in Android Studio and press **Run ▶**.
 
-The debug APK for v1.0.0 is attached to the GitHub release:
-`https://github.com/palaashika26-bot/Cinetrack/releases/tag/v1.0.0`
+The debug APK is attached to the GitHub releases:
+- Latest: `v1.0.1` — https://github.com/palaashika26-bot/Cinetrack/releases/tag/v1.0.1
+- Initial: `v1.0.0` — https://github.com/palaashika26-bot/Cinetrack/releases/tag/v1.0.0
 
 ---
 
