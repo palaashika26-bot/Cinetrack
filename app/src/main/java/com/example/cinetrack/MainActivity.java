@@ -118,8 +118,15 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
     @Override
     protected void onResume() {
         super.onResume();
-        // Refresh movie list whenever returning to this activity
-        loadMoviesFromDatabase();
+        // Refresh the list whenever returning, keeping any active search filter
+        refreshMovies();
+    }
+
+    /**
+     * Reloads the list while preserving whatever is currently typed in the search box.
+     */
+    private void refreshMovies() {
+        searchMovies(etSearch.getText().toString().trim());
     }
 
     /**
@@ -175,7 +182,7 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
         String msg = newFavouriteStatus == 1 ? "Added to Favourites! ⭐" : "Removed from Favourites";
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
 
-        loadMoviesFromDatabase();
+        refreshMovies();
     }
 
     // Callback 2: Toggle status between "Watchlist" and "Watched" in SQLite
@@ -185,7 +192,7 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
         databaseHelper.updateMovieStatus(movie.getId(), newStatus);
 
         Toast.makeText(this, "Status updated to: " + newStatus, Toast.LENGTH_SHORT).show();
-        loadMoviesFromDatabase();
+        refreshMovies();
     }
 
     // Callback 3: Delete movie from SQLite
@@ -193,6 +200,6 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
     public void onDeleteMovie(Movie movie) {
         databaseHelper.deleteMovie(movie.getId());
         Toast.makeText(this, "Movie deleted!", Toast.LENGTH_SHORT).show();
-        loadMoviesFromDatabase();
+        refreshMovies();
     }
 }

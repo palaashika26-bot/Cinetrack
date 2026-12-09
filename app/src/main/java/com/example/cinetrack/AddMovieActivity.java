@@ -7,7 +7,6 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,8 +21,6 @@ public class AddMovieActivity extends AppCompatActivity {
     private EditText etMovieName;
     private EditText etGenre;
     private EditText etReleaseYear;
-    private RadioGroup rgStatus;
-    private RadioButton rbWatchlist;
     private RadioButton rbWatched;
     private CheckBox cbFavourite;
     private Button btnSaveMovie;
@@ -44,8 +41,6 @@ public class AddMovieActivity extends AppCompatActivity {
         etMovieName = findViewById(R.id.etMovieName);
         etGenre = findViewById(R.id.etGenre);
         etReleaseYear = findViewById(R.id.etReleaseYear);
-        rgStatus = findViewById(R.id.rgStatus);
-        rbWatchlist = findViewById(R.id.rbWatchlist);
         rbWatched = findViewById(R.id.rbWatched);
         cbFavourite = findViewById(R.id.cbFavourite);
         btnSaveMovie = findViewById(R.id.btnSaveMovie);

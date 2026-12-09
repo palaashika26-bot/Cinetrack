@@ -40,7 +40,8 @@
         android:layout_below="@id/headerBar"
         android:background="#181818"
         android:orientation="horizontal"
-        android:paddingVertical="4dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
 
         <Button
             android:id="@+id/btnNavAll"
@@ -92,7 +93,8 @@
         android:layout_height="match_parent"
         android:layout_below="@id/navigationBar"
         android:clipToPadding="false"
-        android:paddingVertical="8dp" />
+        android:paddingTop="8dp"
+        android:paddingBottom="88dp" />
 
     <!-- Empty State Message -->
     <TextView
