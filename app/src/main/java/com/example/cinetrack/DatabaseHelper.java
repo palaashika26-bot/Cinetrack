@@ -87,12 +87,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result != -1;
     }
 
-    // 2. getAllMovies: Retrieve every entry whose type is "Movie"
+    // 2. getAllEntries: Retrieve every saved movie and series
+    public ArrayList<Movie> getAllEntries() {
+        return queryList(null, null);
+    }
+
+    // 3. getAllMovies: Retrieve every entry whose type is "Movie"
     public ArrayList<Movie> getAllMovies() {
         return queryList(COLUMN_TYPE + " = ?", new String[]{Movie.TYPE_MOVIE});
     }
 
-    // 3. getAllSeries: Retrieve every entry whose type is "Series"
+    // 4. getAllSeries: Retrieve every entry whose type is "Series"
     public ArrayList<Movie> getAllSeries() {
         return queryList(COLUMN_TYPE + " = ?", new String[]{Movie.TYPE_SERIES});
     }
@@ -112,14 +117,19 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return queryList(COLUMN_FAVOURITE + " = 1", null);
     }
 
-    // 7. searchMovies: Search MOVIES by name
+    // 7. searchAll: Search MOVIES and SERIES by name
+    public ArrayList<Movie> searchAll(String searchQuery) {
+        return queryList(COLUMN_NAME + " LIKE ?", new String[]{"%" + searchQuery + "%"});
+    }
+
+    // 8. searchMovies: Search MOVIES by name
     public ArrayList<Movie> searchMovies(String searchQuery) {
         return queryList(
                 COLUMN_TYPE + " = ? AND " + COLUMN_NAME + " LIKE ?",
                 new String[]{Movie.TYPE_MOVIE, "%" + searchQuery + "%"});
     }
 
-    // 8. searchSeries: Search SERIES by name
+    // 9. searchSeries: Search SERIES by name
     public ArrayList<Movie> searchSeries(String searchQuery) {
         return queryList(
                 COLUMN_TYPE + " = ? AND " + COLUMN_NAME + " LIKE ?",

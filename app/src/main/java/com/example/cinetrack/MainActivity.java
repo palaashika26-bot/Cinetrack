@@ -140,25 +140,25 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
     }
 
     /**
-     * Loads all movies from the SQLite database and displays them.
+     * Loads every saved movie and series from SQLite and displays them.
      */
     private void loadMoviesFromDatabase() {
-        movieList = databaseHelper.getAllMovies();
-        tvEmptyState.setText("No movies found.\nTap + to add a movie!");
+        movieList = databaseHelper.getAllEntries();
+        tvEmptyState.setText("No movies or series found.\nTap + to add one!");
         displayMovies(movieList);
     }
 
     /**
-     * Searches movies by name using SQLite LIKE query and updates the list.
+     * Searches movies and series by name using SQLite LIKE and updates the list.
      */
     private void searchMovies(String query) {
         if (query.isEmpty()) {
             loadMoviesFromDatabase();
         } else {
-            movieList = databaseHelper.searchMovies(query);
+            movieList = databaseHelper.searchAll(query);
             displayMovies(movieList);
             if (movieList.isEmpty()) {
-                tvEmptyState.setText("No movies found matching \"" + query + "\"");
+                tvEmptyState.setText("No movies or series found matching \"" + query + "\"");
                 tvEmptyState.setVisibility(View.VISIBLE);
             }
         }

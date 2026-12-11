@@ -540,13 +540,16 @@ Existing rows become movies with a Hollywood industry, so nothing is lost.
 - `SeriesActivity` + `activity_series.xml` mirror the All Movies screen: live search, empty state, RecyclerView, FAB, and the same three item actions.
 - `btnNavSeries` was added to all five list screens so the Series tab is reachable everywhere.
 - Navigation bar buttons now use `Widget.Cinetrack.NavButton` (0 min-width, no insets, 11sp, no all-caps, single line) so five labels fit on narrow screens without wrapping.
-- The **Movies** tab (`MainActivity`) still shows only `type = 'Movie'`; it is unchanged apart from the extra nav button.
+- The **All** tab (`MainActivity`) now lists both movies and series (`getAllEntries()` / `searchAll()`); the **Series** tab lists only `type = 'Series'`.
 - **Watchlist / Watched / Favourites** intentionally include both movies and series, because they are status views across the whole library.
+- Empty states in All read "No movies or series found" and the search empty state "No movies or series found matching …".
 - `MovieAdapter` renders `Genre • Year • Industry` for movies and `Genre • Industry` for series.
 
 ### New database methods
+- `getAllEntries()` — every row, movies and series (used by the All tab)
 - `getAllMovies()` — `WHERE type = 'Movie'`
 - `getAllSeries()` — `WHERE type = 'Series'`
+- `searchAll(query)` — name search across movies and series
 - `searchMovies(query)` / `searchSeries(query)` — name search scoped to one type
 - `queryList(selection, args)` — shared SELECT + cursor mapping helper
 - `cursorToMovie(cursor)` — maps a row (including type/industry) to a `Movie`
