@@ -51,7 +51,8 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
 
         // Bind data to views
         holder.tvMovieName.setText(movie.getName());
-        holder.tvMovieInfo.setText(movie.getGenre() + " • " + movie.getReleaseYear());
+        holder.tvMovieInfo.setText(movie.getGenre() + " • " + movie.getReleaseYear()
+                + " • " + movie.getIndustry());
         holder.tvMovieStatus.setText(movie.getStatus());
 
         // Style status text and change status button label

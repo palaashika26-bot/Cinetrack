@@ -137,10 +137,12 @@ A plain Java class with private fields that mirror database columns:
 | `releaseYear` | `int` | Four-digit year |
 | `status` | `String` | `"Watchlist"` or `"Watched"` |
 | `favourite` | `int` | `1` = favourite, `0` = not |
+| `type` | `String` | `"Movie"` or `"Series"` (v1.0.3) |
+| `industry` | `String` | Hollywood / Bollywood / Korean / Other (v1.0.3) |
 
 **Constructors**
-- `Movie(name, genre, releaseYear, status, favourite)` — used when creating a *new* movie, before SQLite assigns an id.
-- `Movie(id, name, genre, releaseYear, status, favourite)` — used when reading an *existing* row from SQLite.
+- `Movie(name, genre, releaseYear, status, favourite, type, industry)` — used when creating a *new* entry, before SQLite assigns an id.
+- `Movie(id, name, genre, releaseYear, status, favourite, type, industry)` — used when reading an *existing* row from SQLite.
 
 **Methods**
 - `getId()`, `setId(int)` — read/write the primary key.
@@ -159,7 +161,7 @@ Extends `SQLiteOpenHelper`, Android's helper that creates and versions a SQLite 
 
 **Constants**
 - `DATABASE_NAME = "CineTrack.db"`
-- `DATABASE_VERSION = 1`
+- `DATABASE_VERSION = 2` (v2 added `type` and `industry`)
 - `TABLE_MOVIES = "Movies"`
 - Column names: `movie_id`, `movie_name`, `genre`, `release_year`, `status`, `favourite`.
 
@@ -178,7 +180,7 @@ CREATE TABLE Movies (
 ```
 `AUTOINCREMENT` makes SQLite hand out strictly increasing ids.
 
-**`onUpgrade(db, oldVersion, newVersion)`** — runs when `DATABASE_VERSION` is increased. Current implementation drops the table and recreates it, which **erases all user data**. Fine for a prototype, not for production.
+**`onUpgrade(db, oldVersion, newVersion)`** — runs when `DATABASE_VERSION` is increased. Version 2 adds the `type` and `industry` columns with `ALTER TABLE`, so existing rows are kept (they default to Movie / Hollywood). Earlier prototypes dropped the table; that destructive behaviour is gone.
 
 **`insertMovie(Movie movie)`** — opens a writable DB, copies the movie's fields into `ContentValues` (a key→value map that SQLite binds safely), calls `db.insert(...)`, closes the DB, and returns `result != -1` (SQLite returns `-1` on failure). Concept: **parameterised insert / C in CRUD**.
 
@@ -420,7 +422,7 @@ Default templates referenced from the manifest. They control what Android's Auto
 - **P3** — nice-to-have / structure
 
 ### P0
-1. **`onUpgrade` drops the entire table.** One version bump = all saved movies gone. Fix: real migrations (`ALTER TABLE`), or at minimum a documented backup/restore. This is the biggest data-loss risk.
+1. **`onUpgrade` drops the entire table.** One version bump = all saved movies gone. **(Fixed in v1.0.3: migration now uses `ALTER TABLE` to add columns while keeping rows.)**
 2. **Delete is irreversible** (see P1 #4) — data loss from a single accidental tap deserves P0-level attention even though it is a UX issue.
 
 ### P1
@@ -509,7 +511,48 @@ Still recommended but **not** applied (need product/UX decisions): delete confir
 
 ---
 
-## 11. How to build and run
+## 11. Series support (added in v1.0.3)
+
+The library now tracks **movies and series** in the same `Movies` table, separated by a `type` column. This avoids a second table and lets the existing status/favourite logic work for both.
+
+### Schema changes (database version 2)
+| Column | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | TEXT | `'Movie'` | `Movie` or `Series` |
+| `industry` | TEXT | `'Hollywood'` | Hollywood / Bollywood / Korean / Other |
+
+`onUpgrade` now **migrates** instead of dropping:
+```sql
+ALTER TABLE Movies ADD COLUMN type TEXT NOT NULL DEFAULT 'Movie';
+ALTER TABLE Movies ADD COLUMN industry TEXT NOT NULL DEFAULT 'Hollywood';
+```
+Existing rows become movies with a Hollywood industry, so nothing is lost.
+
+### Add screen
+- New **Type** radio group: Movie (default) / Series.
+- New **Industry** dropdown populated from `res/values/arrays.xml` (`industries`).
+- `AddMovieActivity.EXTRA_TYPE` lets another screen preselect the type; `SeriesActivity` passes `"Series"` so the FAB on the Series tab opens the form already set to Series.
+
+### New Series section
+- `SeriesActivity` + `activity_series.xml` mirror the All Movies screen: live search, empty state, RecyclerView, FAB, and the same three item actions.
+- `btnNavSeries` was added to all five list screens so the Series tab is reachable everywhere.
+- Navigation bar buttons now use `Widget.Cinetrack.NavButton` (0 min-width, no insets) so five labels fit on narrow screens.
+- The **Movies** tab (`MainActivity`) still shows only `type = 'Movie'`; it is unchanged apart from the extra nav button.
+- **Watchlist / Watched / Favourites** intentionally include both movies and series, because they are status views across the whole library.
+- `MovieAdapter` now renders `Genre • Year • Industry` on each card.
+
+### New database methods
+- `getAllMovies()` — `WHERE type = 'Movie'`
+- `getAllSeries()` — `WHERE type = 'Series'`
+- `searchMovies(query)` / `searchSeries(query)` — name search scoped to one type
+- `queryList(selection, args)` — shared SELECT + cursor mapping helper
+- `cursorToMovie(cursor)` — maps a row (including type/industry) to a `Movie`
+
+Everything else (insert/update/delete, watchlist/watched/favourite queries) is unchanged and works for both types.
+
+---
+
+## 12. How to build and run
 
 ```powershell
 cd C:\Users\Aashi\AndroidStudioProjects\Cinetrack
@@ -536,6 +579,6 @@ The debug APK is attached to the GitHub releases:
 
 ---
 
-## 12. One-paragraph summary
+## 13. One-paragraph summary
 
 CineTrack is a Java/XML Android app whose four screens are thin controllers over one SQLite table. `Movie` is the row model, `DatabaseHelper` owns schema + CRUD (insert, four filtered reads, status/favourite updates, delete, search), `MovieAdapter` recycles card views and reports taps through a three-method listener interface, and each Activity implements that interface, re-queries the database in `onResume`, and refreshes the RecyclerView. It is a clean, readable example of classic Android (pre-Jetpack) architecture; the biggest gaps are the missing `proguard-rules.pro`, destructive `onUpgrade`, duplicated activities, hard-coded strings, and the lack of confirmation/undo on delete.

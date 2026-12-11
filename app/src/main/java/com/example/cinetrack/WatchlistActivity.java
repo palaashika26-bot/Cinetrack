@@ -31,6 +31,7 @@ public class WatchlistActivity extends AppCompatActivity implements MovieAdapter
     private Button btnNavWatchlist;
     private Button btnNavWatched;
     private Button btnNavFavourites;
+    private Button btnNavSeries;
 
     // Database & Adapter
     private DatabaseHelper databaseHelper;
@@ -54,6 +55,7 @@ public class WatchlistActivity extends AppCompatActivity implements MovieAdapter
         btnNavWatchlist = findViewById(R.id.btnNavWatchlist);
         btnNavWatched = findViewById(R.id.btnNavWatched);
         btnNavFavourites = findViewById(R.id.btnNavFavourites);
+        btnNavSeries = findViewById(R.id.btnNavSeries);
 
         // Setup RecyclerView with LinearLayoutManager
         rvWatchlist.setLayoutManager(new LinearLayoutManager(this));
@@ -93,6 +95,15 @@ public class WatchlistActivity extends AppCompatActivity implements MovieAdapter
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(WatchlistActivity.this, FavouriteActivity.class);
+                startActivity(intent);
+                finish();
+            }
+        });
+
+        btnNavSeries.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(WatchlistActivity.this, SeriesActivity.class);
                 startActivity(intent);
                 finish();
             }

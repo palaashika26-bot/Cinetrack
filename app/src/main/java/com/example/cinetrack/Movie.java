@@ -1,36 +1,47 @@
 package com.example.cinetrack;
 
 /**
- * Movie class represents a single Movie entity in the CineTrack app.
- * It holds details like id, name, genre, release year, status, and favourite.
+ * Movie class represents a single entry in the CineTrack library.
+ * An entry can be a movie or a series; both share the same fields.
  */
 public class Movie {
 
-    // Private member variables matching the database columns
+    // Values stored in the "type" column
+    public static final String TYPE_MOVIE = "Movie";
+    public static final String TYPE_SERIES = "Series";
+
     private int id;
     private String name;
     private String genre;
     private int releaseYear;
     private String status;      // "Watchlist" or "Watched"
     private int favourite;      // 1 for favourite, 0 for not favourite
+    private String type;        // "Movie" or "Series"
+    private String industry;    // "Hollywood", "Bollywood", "Korean", ...
 
-    // Constructor without ID (used when creating a NEW movie to be saved in SQLite)
-    public Movie(String name, String genre, int releaseYear, String status, int favourite) {
+    // Constructor without ID (used when creating a NEW entry to be saved in SQLite)
+    public Movie(String name, String genre, int releaseYear, String status,
+                 int favourite, String type, String industry) {
         this.name = name;
         this.genre = genre;
         this.releaseYear = releaseYear;
         this.status = status;
         this.favourite = favourite;
+        this.type = type;
+        this.industry = industry;
     }
 
-    // Constructor with ID (used when retrieving EXISTING movies from SQLite)
-    public Movie(int id, String name, String genre, int releaseYear, String status, int favourite) {
+    // Constructor with ID (used when retrieving EXISTING entries from SQLite)
+    public Movie(int id, String name, String genre, int releaseYear, String status,
+                 int favourite, String type, String industry) {
         this.id = id;
         this.name = name;
         this.genre = genre;
         this.releaseYear = releaseYear;
         this.status = status;
         this.favourite = favourite;
+        this.type = type;
+        this.industry = industry;
     }
 
     // Getter and Setter methods
@@ -83,8 +94,29 @@ public class Movie {
         this.favourite = favourite;
     }
 
-    // Helper method to check if the movie is a favourite
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getIndustry() {
+        return industry;
+    }
+
+    public void setIndustry(String industry) {
+        this.industry = industry;
+    }
+
+    // Helper methods
+
     public boolean isFavourite() {
         return favourite == 1;
+    }
+
+    public boolean isSeries() {
+        return TYPE_SERIES.equals(type);
     }
 }

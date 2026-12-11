@@ -11,12 +11,15 @@ import java.util.ArrayList;
 /**
  * DatabaseHelper class manages SQLite database creation, table setup,
  * and CRUD (Create, Read, Update, Delete) operations for CineTrack.
+ *
+ * Movies and series live in the same table and are separated by the
+ * "type" column (Movie / Series).
  */
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Database details
     private static final String DATABASE_NAME = "CineTrack.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     // Table name
     private static final String TABLE_MOVIES = "Movies";
@@ -28,6 +31,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COLUMN_YEAR = "release_year";
     private static final String COLUMN_STATUS = "status";
     private static final String COLUMN_FAVOURITE = "favourite";
+    private static final String COLUMN_TYPE = "type";
+    private static final String COLUMN_INDUSTRY = "industry";
 
     // Constructor
     public DatabaseHelper(Context context) {
@@ -43,19 +48,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COLUMN_GENRE + " TEXT, "
                 + COLUMN_YEAR + " INTEGER, "
                 + COLUMN_STATUS + " TEXT, "
-                + COLUMN_FAVOURITE + " INTEGER)";
+                + COLUMN_FAVOURITE + " INTEGER, "
+                + COLUMN_TYPE + " TEXT NOT NULL DEFAULT '" + Movie.TYPE_MOVIE + "', "
+                + COLUMN_INDUSTRY + " TEXT NOT NULL DEFAULT 'Hollywood')";
 
         db.execSQL(createTableQuery);
     }
 
-    // Called when the database version is updated
+    // Called when the database version is updated.
+    // Version 2 adds the "type" and "industry" columns without losing existing rows.
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_MOVIES);
-        onCreate(db);
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE " + TABLE_MOVIES + " ADD COLUMN " + COLUMN_TYPE
+                    + " TEXT NOT NULL DEFAULT '" + Movie.TYPE_MOVIE + "'");
+            db.execSQL("ALTER TABLE " + TABLE_MOVIES + " ADD COLUMN " + COLUMN_INDUSTRY
+                    + " TEXT NOT NULL DEFAULT 'Hollywood'");
+        }
     }
 
-    // 1. insertMovie: Insert a new movie into SQLite database
+    // 1. insertMovie: Insert a new movie or series into SQLite database
     public boolean insertMovie(Movie movie) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -65,6 +77,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COLUMN_YEAR, movie.getReleaseYear());
         values.put(COLUMN_STATUS, movie.getStatus());
         values.put(COLUMN_FAVOURITE, movie.getFavourite());
+        values.put(COLUMN_TYPE, movie.getType());
+        values.put(COLUMN_INDUSTRY, movie.getIndustry());
 
         long result = db.insert(TABLE_MOVIES, null, values);
         db.close();
@@ -73,115 +87,46 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result != -1;
     }
 
-    // 2. getAllMovies: Retrieve all movies saved in the database
+    // 2. getAllMovies: Retrieve every entry whose type is "Movie"
     public ArrayList<Movie> getAllMovies() {
-        ArrayList<Movie> movieList = new ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
-
-        String selectQuery = "SELECT * FROM " + TABLE_MOVIES + " ORDER BY " + COLUMN_ID + " DESC";
-        Cursor cursor = db.rawQuery(selectQuery, null);
-
-        if (cursor.moveToFirst()) {
-            do {
-                int id = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ID));
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_NAME));
-                String genre = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_GENRE));
-                int year = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_YEAR));
-                String status = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_STATUS));
-                int favourite = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_FAVOURITE));
-
-                Movie movie = new Movie(id, name, genre, year, status, favourite);
-                movieList.add(movie);
-            } while (cursor.moveToNext());
-        }
-
-        cursor.close();
-        db.close();
-        return movieList;
+        return queryList(COLUMN_TYPE + " = ?", new String[]{Movie.TYPE_MOVIE});
     }
 
-    // 3. getWatchlistMovies: Retrieve movies with status "Watchlist"
+    // 3. getAllSeries: Retrieve every entry whose type is "Series"
+    public ArrayList<Movie> getAllSeries() {
+        return queryList(COLUMN_TYPE + " = ?", new String[]{Movie.TYPE_SERIES});
+    }
+
+    // 4. getWatchlistMovies: Retrieve movies and series with status "Watchlist"
     public ArrayList<Movie> getWatchlistMovies() {
-        ArrayList<Movie> movieList = new ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
-
-        String selectQuery = "SELECT * FROM " + TABLE_MOVIES + " WHERE " + COLUMN_STATUS + " = ? ORDER BY " + COLUMN_ID + " DESC";
-        Cursor cursor = db.rawQuery(selectQuery, new String[]{"Watchlist"});
-
-        if (cursor.moveToFirst()) {
-            do {
-                int id = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ID));
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_NAME));
-                String genre = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_GENRE));
-                int year = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_YEAR));
-                String status = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_STATUS));
-                int favourite = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_FAVOURITE));
-
-                Movie movie = new Movie(id, name, genre, year, status, favourite);
-                movieList.add(movie);
-            } while (cursor.moveToNext());
-        }
-
-        cursor.close();
-        db.close();
-        return movieList;
+        return queryList(COLUMN_STATUS + " = ?", new String[]{"Watchlist"});
     }
 
-    // 4. getWatchedMovies: Retrieve movies with status "Watched"
+    // 5. getWatchedMovies: Retrieve movies and series with status "Watched"
     public ArrayList<Movie> getWatchedMovies() {
-        ArrayList<Movie> movieList = new ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
-
-        String selectQuery = "SELECT * FROM " + TABLE_MOVIES + " WHERE " + COLUMN_STATUS + " = ? ORDER BY " + COLUMN_ID + " DESC";
-        Cursor cursor = db.rawQuery(selectQuery, new String[]{"Watched"});
-
-        if (cursor.moveToFirst()) {
-            do {
-                int id = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ID));
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_NAME));
-                String genre = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_GENRE));
-                int year = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_YEAR));
-                String status = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_STATUS));
-                int favourite = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_FAVOURITE));
-
-                Movie movie = new Movie(id, name, genre, year, status, favourite);
-                movieList.add(movie);
-            } while (cursor.moveToNext());
-        }
-
-        cursor.close();
-        db.close();
-        return movieList;
+        return queryList(COLUMN_STATUS + " = ?", new String[]{"Watched"});
     }
 
-    // 5. getFavouriteMovies: Retrieve movies marked as favourite (favourite = 1)
+    // 6. getFavouriteMovies: Retrieve movies and series marked as favourite
     public ArrayList<Movie> getFavouriteMovies() {
-        ArrayList<Movie> movieList = new ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
-
-        String selectQuery = "SELECT * FROM " + TABLE_MOVIES + " WHERE " + COLUMN_FAVOURITE + " = 1 ORDER BY " + COLUMN_ID + " DESC";
-        Cursor cursor = db.rawQuery(selectQuery, null);
-
-        if (cursor.moveToFirst()) {
-            do {
-                int id = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ID));
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_NAME));
-                String genre = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_GENRE));
-                int year = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_YEAR));
-                String status = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_STATUS));
-                int favourite = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_FAVOURITE));
-
-                Movie movie = new Movie(id, name, genre, year, status, favourite);
-                movieList.add(movie);
-            } while (cursor.moveToNext());
-        }
-
-        cursor.close();
-        db.close();
-        return movieList;
+        return queryList(COLUMN_FAVOURITE + " = 1", null);
     }
 
-    // 6. updateMovieStatus: Update the watch status of a movie ("Watchlist" or "Watched")
+    // 7. searchMovies: Search MOVIES by name
+    public ArrayList<Movie> searchMovies(String searchQuery) {
+        return queryList(
+                COLUMN_TYPE + " = ? AND " + COLUMN_NAME + " LIKE ?",
+                new String[]{Movie.TYPE_MOVIE, "%" + searchQuery + "%"});
+    }
+
+    // 8. searchSeries: Search SERIES by name
+    public ArrayList<Movie> searchSeries(String searchQuery) {
+        return queryList(
+                COLUMN_TYPE + " = ? AND " + COLUMN_NAME + " LIKE ?",
+                new String[]{Movie.TYPE_SERIES, "%" + searchQuery + "%"});
+    }
+
+    // 9. updateMovieStatus: Update the watch status ("Watchlist" or "Watched")
     public boolean updateMovieStatus(int movieId, String newStatus) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -192,7 +137,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return rowsAffected > 0;
     }
 
-    // 7. updateFavourite: Update the favourite status of a movie (1 for favourite, 0 for not)
+    // 10. updateFavourite: Update the favourite status (1 for favourite, 0 for not)
     public boolean updateFavourite(int movieId, int isFavourite) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -203,7 +148,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return rowsAffected > 0;
     }
 
-    // 8. deleteMovie: Delete a movie from SQLite database by movie_id
+    // 11. deleteMovie: Delete an entry by movie_id
     public boolean deleteMovie(int movieId) {
         SQLiteDatabase db = this.getWritableDatabase();
         int rowsDeleted = db.delete(TABLE_MOVIES, COLUMN_ID + " = ?", new String[]{String.valueOf(movieId)});
@@ -211,30 +156,40 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return rowsDeleted > 0;
     }
 
-    // 9. searchMovies: Search saved movies by movie name
-    public ArrayList<Movie> searchMovies(String searchQuery) {
+    // Runs a SELECT with the given WHERE clause and maps every row to a Movie
+    private ArrayList<Movie> queryList(String selection, String[] selectionArgs) {
         ArrayList<Movie> movieList = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
 
-        String selectQuery = "SELECT * FROM " + TABLE_MOVIES + " WHERE " + COLUMN_NAME + " LIKE ? ORDER BY " + COLUMN_ID + " DESC";
-        Cursor cursor = db.rawQuery(selectQuery, new String[]{"%" + searchQuery + "%"});
+        String selectQuery = "SELECT * FROM " + TABLE_MOVIES
+                + (selection != null ? " WHERE " + selection : "")
+                + " ORDER BY " + COLUMN_ID + " DESC";
 
-        if (cursor.moveToFirst()) {
-            do {
-                int id = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ID));
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_NAME));
-                String genre = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_GENRE));
-                int year = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_YEAR));
-                String status = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_STATUS));
-                int favourite = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_FAVOURITE));
-
-                Movie movie = new Movie(id, name, genre, year, status, favourite);
-                movieList.add(movie);
-            } while (cursor.moveToNext());
+        Cursor cursor = db.rawQuery(selectQuery, selectionArgs);
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    movieList.add(cursorToMovie(cursor));
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            cursor.close();
+            db.close();
         }
-
-        cursor.close();
-        db.close();
         return movieList;
+    }
+
+    // Maps the current cursor row to a Movie object
+    private Movie cursorToMovie(Cursor cursor) {
+        int id = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ID));
+        String name = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_NAME));
+        String genre = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_GENRE));
+        int year = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_YEAR));
+        String status = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_STATUS));
+        int favourite = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_FAVOURITE));
+        String type = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TYPE));
+        String industry = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_INDUSTRY));
+
+        return new Movie(id, name, genre, year, status, favourite, type, industry);
     }
 }

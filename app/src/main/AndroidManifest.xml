@@ -46,6 +46,12 @@
             android:exported="false"
             android:label="@string/title_favourites"
             android:theme="@style/Theme.Cinetrack" />
+
+        <activity
+            android:name=".SeriesActivity"
+            android:exported="false"
+            android:label="@string/title_series"
+            android:theme="@style/Theme.Cinetrack" />
     </application>
 
 </manifest>

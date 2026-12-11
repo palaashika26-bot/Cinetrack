@@ -2,26 +2,35 @@ package com.example.cinetrack;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.RadioButton;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 /**
- * AddMovieActivity allows users to input details for a new movie
+ * AddMovieActivity allows users to input details for a new movie or series
  * and save it to the SQLite database.
  */
 public class AddMovieActivity extends AppCompatActivity {
+
+    // Optional intent extra used to preselect the type (e.g. from the Series screen)
+    public static final String EXTRA_TYPE = "extra_type";
 
     // UI Component declarations
     private EditText etMovieName;
     private EditText etGenre;
     private EditText etReleaseYear;
+    private RadioButton rbMovie;
+    private RadioButton rbSeries;
+    private RadioButton rbWatchlist;
     private RadioButton rbWatched;
+    private Spinner spIndustry;
     private CheckBox cbFavourite;
     private Button btnSaveMovie;
     private ImageView btnBack;
@@ -41,10 +50,25 @@ public class AddMovieActivity extends AppCompatActivity {
         etMovieName = findViewById(R.id.etMovieName);
         etGenre = findViewById(R.id.etGenre);
         etReleaseYear = findViewById(R.id.etReleaseYear);
+        rbMovie = findViewById(R.id.rbMovie);
+        rbSeries = findViewById(R.id.rbSeries);
+        rbWatchlist = findViewById(R.id.rbWatchlist);
         rbWatched = findViewById(R.id.rbWatched);
+        spIndustry = findViewById(R.id.spIndustry);
         cbFavourite = findViewById(R.id.cbFavourite);
         btnSaveMovie = findViewById(R.id.btnSaveMovie);
         btnBack = findViewById(R.id.btnBack);
+
+        // Populate the industry dropdown from res/values/arrays.xml
+        ArrayAdapter<CharSequence> industryAdapter = ArrayAdapter.createFromResource(
+                this, R.array.industries, android.R.layout.simple_spinner_item);
+        industryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spIndustry.setAdapter(industryAdapter);
+
+        // If we came from the Series screen, preselect "Series"
+        if (Movie.TYPE_SERIES.equals(getIntent().getStringExtra(EXTRA_TYPE))) {
+            rbSeries.setChecked(true);
+        }
 
         // Back button click listener
         btnBack.setOnClickListener(new View.OnClickListener() {
@@ -64,7 +88,7 @@ public class AddMovieActivity extends AppCompatActivity {
     }
 
     /**
-     * Validates input fields and saves the movie to SQLite database.
+     * Validates input fields and saves the movie/series to SQLite database.
      */
     private void saveMovieToDatabase() {
         // Read text inputs
@@ -72,9 +96,9 @@ public class AddMovieActivity extends AppCompatActivity {
         String genre = etGenre.getText().toString().trim();
         String yearStr = etReleaseYear.getText().toString().trim();
 
-        // Validation 1: Check if Movie Name is empty
+        // Validation 1: Check if Name is empty
         if (name.isEmpty()) {
-            etMovieName.setError("Movie name is required!");
+            etMovieName.setError("Name is required!");
             etMovieName.requestFocus();
             return;
         }
@@ -108,26 +132,30 @@ public class AddMovieActivity extends AppCompatActivity {
             return;
         }
 
+        // Determine type: Movie or Series
+        String type = rbSeries.isChecked() ? Movie.TYPE_SERIES : Movie.TYPE_MOVIE;
+
+        // Selected industry from the dropdown
+        String industry = spIndustry.getSelectedItem().toString();
+
         // Determine watch status ("Watched" or "Watchlist")
-        String status = "Watchlist";
-        if (rbWatched.isChecked()) {
-            status = "Watched";
-        }
+        String status = rbWatched.isChecked() ? "Watched" : "Watchlist";
 
         // Determine favourite (1 if checked, 0 if unchecked)
         int favourite = cbFavourite.isChecked() ? 1 : 0;
 
         // Create new Movie object
-        Movie newMovie = new Movie(name, genre, year, status, favourite);
+        Movie newMovie = new Movie(name, genre, year, status, favourite, type, industry);
 
-        // Insert movie into SQLite database
+        // Insert into SQLite database
         boolean isInserted = databaseHelper.insertMovie(newMovie);
 
         if (isInserted) {
-            Toast.makeText(this, "Movie saved successfully! 🎬", Toast.LENGTH_SHORT).show();
+            String label = rbSeries.isChecked() ? "Series" : "Movie";
+            Toast.makeText(this, label + " saved successfully!", Toast.LENGTH_SHORT).show();
             finish(); // Return to previous screen
         } else {
-            Toast.makeText(this, "Failed to save movie. Please try again.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Failed to save. Please try again.", Toast.LENGTH_SHORT).show();
         }
     }
 }
