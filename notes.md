@@ -139,6 +139,7 @@ A plain Java class with private fields that mirror database columns:
 | `favourite` | `int` | `1` = favourite, `0` = not |
 | `type` | `String` | `"Movie"` or `"Series"` (v1.0.3) |
 | `industry` | `String` | Hollywood / Bollywood / Korean / Other (v1.0.3) |
+| `rating` | `float` | 0 = not rated, 0.0–10.0 (v1.0.7) |
 
 **Constructors**
 - `Movie(name, genre, releaseYear, status, favourite, type, industry)` — used when creating a *new* entry, before SQLite assigns an id.
@@ -161,7 +162,7 @@ Extends `SQLiteOpenHelper`, Android's helper that creates and versions a SQLite 
 
 **Constants**
 - `DATABASE_NAME = "CineTrack.db"`
-- `DATABASE_VERSION = 2` (v2 added `type` and `industry`)
+- `DATABASE_VERSION = 3` (v2 added `type`/`industry`, v3 added `rating`)
 - `TABLE_MOVIES = "Movies"`
 - Column names: `movie_id`, `movie_name`, `genre`, `release_year`, `status`, `favourite`.
 
@@ -519,12 +520,14 @@ The library now tracks **movies and series** in the same `Movies` table, separat
 | Column | Type | Default | Meaning |
 |---|---|---|---|
 | `type` | TEXT | `'Movie'` | `Movie` or `Series` |
-| `industry` | TEXT | `'Hollywood'` | Hollywood / Bollywood / Korean / Other |
+| `industry` | TEXT | `'Hollywood'` | Hollywood / Bollywood / Korean / Japanese / Anime / German / Other |
+| `rating` | REAL | `0` | 0 = not rated, otherwise 0.0–10.0 (v1.0.7) |
 
 `onUpgrade` now **migrates** instead of dropping:
 ```sql
 ALTER TABLE Movies ADD COLUMN type TEXT NOT NULL DEFAULT 'Movie';
 ALTER TABLE Movies ADD COLUMN industry TEXT NOT NULL DEFAULT 'Hollywood';
+ALTER TABLE Movies ADD COLUMN rating REAL NOT NULL DEFAULT 0;   -- v3
 ```
 Existing rows become movies with a Hollywood industry, so nothing is lost.
 
@@ -533,6 +536,7 @@ Existing rows become movies with a Hollywood industry, so nothing is lost.
 - New **Industry** dropdown populated from `res/values/arrays.xml` (`industries`): Bollywood, Hollywood, Korean, Japanese, Anime, German, Other.
 - Selecting **Other** reveals a free-text `etCustomIndustry` field; the custom value is validated and saved as the entry's industry.
 - Release year is now **optional**: an empty field is stored as `0` and the year is simply omitted from the card. If entered, it must still be 1888–2100.
+- **Rating** is optional (0–10, decimals allowed). Empty is stored as `0` ("not rated"); invalid or out-of-range values are blocked. Cards show a gold `★ 8.5/10` badge next to the status chip when rated.
 - Choosing **Series** changes the field label to "Series Name", its hint to a series example, and the screen title to "Add New Series".
 - `AddMovieActivity.EXTRA_TYPE` lets another screen preselect the type; `SeriesActivity` passes `"Series"` so the FAB on the Series tab opens the form already set to Series.
 
@@ -543,7 +547,7 @@ Existing rows become movies with a Hollywood industry, so nothing is lost.
 - The **All** tab (`MainActivity`) now lists both movies and series (`getAllEntries()` / `searchAll()`); the **Series** tab lists only `type = 'Series'`.
 - **Watchlist / Watched / Favourites** intentionally include both movies and series, because they are status views across the whole library.
 - Empty states in All read "No movies or series found" and the search empty state "No movies or series found matching …".
-- `MovieAdapter` renders `Genre • Year • Industry` for movies and `Genre • Industry` for series.
+- `MovieAdapter` renders `Genre • Year • Industry` for movies and `Genre • Industry` for series, plus a gold rating badge when rated.
 
 ### New database methods
 - `getAllEntries()` — every row, movies and series (used by the All tab)

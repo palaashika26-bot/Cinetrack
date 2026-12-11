@@ -29,6 +29,7 @@ public class AddMovieActivity extends AppCompatActivity {
     private EditText etMovieName;
     private EditText etGenre;
     private EditText etReleaseYear;
+    private EditText etRating;
     private TextView tvNameLabel;
     private TextView tvScreenTitle;
     private RadioGroup rgType;
@@ -57,6 +58,7 @@ public class AddMovieActivity extends AppCompatActivity {
         etMovieName = findViewById(R.id.etMovieName);
         etGenre = findViewById(R.id.etGenre);
         etReleaseYear = findViewById(R.id.etReleaseYear);
+        etRating = findViewById(R.id.etRating);
         tvNameLabel = findViewById(R.id.tvNameLabel);
         tvScreenTitle = findViewById(R.id.tvScreenTitle);
         rgType = findViewById(R.id.rgType);
@@ -174,6 +176,24 @@ public class AddMovieActivity extends AppCompatActivity {
             }
         }
 
+        // Rating is optional: empty is stored as 0 ("not rated")
+        String ratingStr = etRating.getText().toString().trim().replace(',', '.');
+        float rating = 0f;
+        if (!ratingStr.isEmpty()) {
+            try {
+                rating = Float.parseFloat(ratingStr);
+                if (rating < 0f || rating > 10f) {
+                    etRating.setError("Rating must be between 0 and 10");
+                    etRating.requestFocus();
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                etRating.setError("Invalid rating format!");
+                etRating.requestFocus();
+                return;
+            }
+        }
+
         // Determine type: Movie or Series
         String type = rbSeries.isChecked() ? Movie.TYPE_SERIES : Movie.TYPE_MOVIE;
 
@@ -196,7 +216,7 @@ public class AddMovieActivity extends AppCompatActivity {
         int favourite = cbFavourite.isChecked() ? 1 : 0;
 
         // Create new Movie object
-        Movie newMovie = new Movie(name, genre, year, status, favourite, type, industry);
+        Movie newMovie = new Movie(name, genre, year, status, favourite, type, industry, rating);
 
         // Insert into SQLite database
         boolean isInserted = databaseHelper.insertMovie(newMovie);

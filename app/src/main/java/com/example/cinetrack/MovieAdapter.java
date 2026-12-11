@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 /**
  * MovieAdapter binds Movie objects from an ArrayList to item_movie.xml views.
@@ -71,6 +72,17 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
             holder.btnChangeStatus.setText("Mark Watched");
         }
 
+        // Show rating when the entry has one
+        if (movie.isRated()) {
+            String ratingText = movie.getRating() == Math.round(movie.getRating())
+                    ? String.format(Locale.getDefault(), "★ %.0f/10", movie.getRating())
+                    : String.format(Locale.getDefault(), "★ %.1f/10", movie.getRating());
+            holder.tvRating.setText(ratingText);
+            holder.tvRating.setVisibility(View.VISIBLE);
+        } else {
+            holder.tvRating.setVisibility(View.GONE);
+        }
+
         // Set star icon based on favourite status
         if (movie.isFavourite()) {
             holder.btnFavourite.setImageResource(android.R.drawable.btn_star_big_on);
@@ -125,6 +137,7 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
         TextView tvMovieName;
         TextView tvMovieInfo;
         TextView tvMovieStatus;
+        TextView tvRating;
         ImageView btnFavourite;
         Button btnChangeStatus;
         Button btnDelete;
@@ -134,6 +147,7 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
             tvMovieName = itemView.findViewById(R.id.tvMovieName);
             tvMovieInfo = itemView.findViewById(R.id.tvMovieInfo);
             tvMovieStatus = itemView.findViewById(R.id.tvMovieStatus);
+            tvRating = itemView.findViewById(R.id.tvRating);
             btnFavourite = itemView.findViewById(R.id.btnFavourite);
             btnChangeStatus = itemView.findViewById(R.id.btnChangeStatus);
             btnDelete = itemView.findViewById(R.id.btnDelete);

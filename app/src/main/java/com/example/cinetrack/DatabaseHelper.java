@@ -19,7 +19,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Database details
     private static final String DATABASE_NAME = "CineTrack.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     // Table name
     private static final String TABLE_MOVIES = "Movies";
@@ -33,6 +33,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COLUMN_FAVOURITE = "favourite";
     private static final String COLUMN_TYPE = "type";
     private static final String COLUMN_INDUSTRY = "industry";
+    private static final String COLUMN_RATING = "rating";
 
     // Constructor
     public DatabaseHelper(Context context) {
@@ -50,13 +51,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COLUMN_STATUS + " TEXT, "
                 + COLUMN_FAVOURITE + " INTEGER, "
                 + COLUMN_TYPE + " TEXT NOT NULL DEFAULT '" + Movie.TYPE_MOVIE + "', "
-                + COLUMN_INDUSTRY + " TEXT NOT NULL DEFAULT 'Hollywood')";
+                + COLUMN_INDUSTRY + " TEXT NOT NULL DEFAULT 'Hollywood', "
+                + COLUMN_RATING + " REAL NOT NULL DEFAULT 0)";
 
         db.execSQL(createTableQuery);
     }
 
     // Called when the database version is updated.
-    // Version 2 adds the "type" and "industry" columns without losing existing rows.
+    // Version 2 adds type/industry; version 3 adds rating. Existing rows are kept.
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) {
@@ -64,6 +66,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     + " TEXT NOT NULL DEFAULT '" + Movie.TYPE_MOVIE + "'");
             db.execSQL("ALTER TABLE " + TABLE_MOVIES + " ADD COLUMN " + COLUMN_INDUSTRY
                     + " TEXT NOT NULL DEFAULT 'Hollywood'");
+        }
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE " + TABLE_MOVIES + " ADD COLUMN " + COLUMN_RATING
+                    + " REAL NOT NULL DEFAULT 0");
         }
     }
 
@@ -79,6 +85,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COLUMN_FAVOURITE, movie.getFavourite());
         values.put(COLUMN_TYPE, movie.getType());
         values.put(COLUMN_INDUSTRY, movie.getIndustry());
+        values.put(COLUMN_RATING, movie.getRating());
 
         long result = db.insert(TABLE_MOVIES, null, values);
         db.close();
@@ -199,7 +206,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         int favourite = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_FAVOURITE));
         String type = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TYPE));
         String industry = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_INDUSTRY));
+        float rating = cursor.getFloat(cursor.getColumnIndexOrThrow(COLUMN_RATING));
 
-        return new Movie(id, name, genre, year, status, favourite, type, industry);
+        return new Movie(id, name, genre, year, status, favourite, type, industry, rating);
     }
 }

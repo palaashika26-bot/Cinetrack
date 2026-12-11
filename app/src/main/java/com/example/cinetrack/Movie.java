@@ -18,10 +18,11 @@ public class Movie {
     private int favourite;      // 1 for favourite, 0 for not favourite
     private String type;        // "Movie" or "Series"
     private String industry;    // "Hollywood", "Bollywood", "Korean", ...
+    private float rating;       // 0 = not rated, otherwise 0.0 – 10.0
 
     // Constructor without ID (used when creating a NEW entry to be saved in SQLite)
     public Movie(String name, String genre, int releaseYear, String status,
-                 int favourite, String type, String industry) {
+                 int favourite, String type, String industry, float rating) {
         this.name = name;
         this.genre = genre;
         this.releaseYear = releaseYear;
@@ -29,11 +30,12 @@ public class Movie {
         this.favourite = favourite;
         this.type = type;
         this.industry = industry;
+        this.rating = rating;
     }
 
     // Constructor with ID (used when retrieving EXISTING entries from SQLite)
     public Movie(int id, String name, String genre, int releaseYear, String status,
-                 int favourite, String type, String industry) {
+                 int favourite, String type, String industry, float rating) {
         this.id = id;
         this.name = name;
         this.genre = genre;
@@ -42,6 +44,7 @@ public class Movie {
         this.favourite = favourite;
         this.type = type;
         this.industry = industry;
+        this.rating = rating;
     }
 
     // Getter and Setter methods
@@ -110,10 +113,22 @@ public class Movie {
         this.industry = industry;
     }
 
+    public float getRating() {
+        return rating;
+    }
+
+    public void setRating(float rating) {
+        this.rating = rating;
+    }
+
     // Helper methods
 
     public boolean isFavourite() {
         return favourite == 1;
+    }
+
+    public boolean isRated() {
+        return rating > 0f;
     }
 
     public boolean isSeries() {
