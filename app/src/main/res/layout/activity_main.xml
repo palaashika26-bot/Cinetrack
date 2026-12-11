@@ -28,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="All Saved Movies &amp; Series"
+            android:text="All Saved Movies"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
 
@@ -66,7 +66,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="All"
+            android:text="Movies"
             android:textColor="@color/gold_accent"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -129,7 +129,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:text="No movies or series found.\nTap + to add one!"
+        android:text="No movies found.\nTap + to add a movie!"
         android:textAlignment="center"
         android:textColor="@color/text_secondary"
         android:textSize="16sp"

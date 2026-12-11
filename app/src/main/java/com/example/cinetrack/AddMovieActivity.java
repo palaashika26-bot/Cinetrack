@@ -16,14 +16,20 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.Locale;
+
 /**
  * AddMovieActivity allows users to input details for a new movie or series
- * and save it to the SQLite database.
+ * and save it to the SQLite database. It is also reused for editing an
+ * existing entry when an {@link #EXTRA_ID} is supplied.
  */
 public class AddMovieActivity extends AppCompatActivity {
 
     // Optional intent extra used to preselect the type (e.g. from the Series screen)
     public static final String EXTRA_TYPE = "extra_type";
+
+    // Optional intent extra: when set, the form edits this existing entry
+    public static final String EXTRA_ID = "extra_id";
 
     // UI Component declarations
     private EditText etMovieName;
@@ -45,6 +51,13 @@ public class AddMovieActivity extends AppCompatActivity {
 
     // DatabaseHelper object
     private DatabaseHelper databaseHelper;
+
+    // Edit mode state
+    private boolean isEditMode;
+    private int editingId = -1;
+
+    // Custom industry text to apply once the spinner listener fires
+    private String pendingCustomIndustry = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,7 +97,14 @@ public class AddMovieActivity extends AppCompatActivity {
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 boolean isOther = "Other".equals(parent.getItemAtPosition(position).toString());
                 etCustomIndustry.setVisibility(isOther ? View.VISIBLE : View.GONE);
-                if (!isOther) {
+                if (isOther) {
+                    // Restore a previously saved custom value while editing
+                    if (pendingCustomIndustry != null) {
+                        etCustomIndustry.setText(pendingCustomIndustry);
+                        pendingCustomIndustry = null;
+                    }
+                } else {
+                    pendingCustomIndustry = null;
                     etCustomIndustry.setText("");
                 }
             }
@@ -95,8 +115,15 @@ public class AddMovieActivity extends AppCompatActivity {
             }
         });
 
-        // If we came from the Series screen, preselect "Series"
-        if (Movie.TYPE_SERIES.equals(getIntent().getStringExtra(EXTRA_TYPE))) {
+        // Edit mode: prefill every field from the existing entry
+        int editId = getIntent().getIntExtra(EXTRA_ID, -1);
+        isEditMode = editId > 0;
+        editingId = editId;
+
+        if (isEditMode) {
+            loadEntryForEditing(editingId);
+        } else if (Movie.TYPE_SERIES.equals(getIntent().getStringExtra(EXTRA_TYPE))) {
+            // If we came from the Series screen, preselect "Series"
             rbSeries.setChecked(true);
         }
 
@@ -127,13 +154,95 @@ public class AddMovieActivity extends AppCompatActivity {
     }
 
     /**
-     * Updates the name field label, hint and screen title for the selected type.
+     * Fills the form with an existing entry so it can be edited.
+     */
+    private void loadEntryForEditing(int entryId) {
+        Movie movie = databaseHelper.getEntryById(entryId);
+        if (movie == null) {
+            Toast.makeText(this, "Entry not found", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        etMovieName.setText(movie.getName());
+        etGenre.setText(movie.getGenre());
+
+        if (movie.getReleaseYear() > 0) {
+            etReleaseYear.setText(String.valueOf(movie.getReleaseYear()));
+        }
+
+        if (movie.isRated()) {
+            float rating = movie.getRating();
+            etRating.setText(rating == Math.round(rating)
+                    ? String.format(Locale.getDefault(), "%.0f", rating)
+                    : String.format(Locale.getDefault(), "%.1f", rating));
+        }
+
+        if (movie.isSeries()) {
+            rbSeries.setChecked(true);
+        } else {
+            rbMovie.setChecked(true);
+        }
+
+        if ("Watched".equalsIgnoreCase(movie.getStatus())) {
+            rbWatched.setChecked(true);
+        } else {
+            rbWatchlist.setChecked(true);
+        }
+
+        cbFavourite.setChecked(movie.isFavourite());
+
+        selectIndustry(movie.getIndustry());
+    }
+
+    /**
+     * Selects the matching industry in the spinner, or "Other" plus the
+     * free-text box when the stored value is a custom one.
+     */
+    @SuppressWarnings("unchecked")
+    private void selectIndustry(String industry) {
+        ArrayAdapter<CharSequence> adapter =
+                (ArrayAdapter<CharSequence>) spIndustry.getAdapter();
+        if (adapter == null || industry == null) {
+            return;
+        }
+
+        int otherIndex = -1;
+        for (int i = 0; i < adapter.getCount(); i++) {
+            String option = adapter.getItem(i).toString();
+            if (option.equalsIgnoreCase(industry)) {
+                spIndustry.setSelection(i);
+                return;
+            }
+            if ("Other".equals(option)) {
+                otherIndex = i;
+            }
+        }
+
+        if (otherIndex >= 0) {
+            pendingCustomIndustry = industry;
+            spIndustry.setSelection(otherIndex);
+            etCustomIndustry.setText(industry);
+            etCustomIndustry.setVisibility(View.VISIBLE);
+        }
+    }
+
+    /**
+     * Updates the name field label, hint, screen title and button text
+     * for the selected type and for add/edit mode.
      */
     private void updateTypeLabels() {
         boolean isSeries = rbSeries.isChecked();
         tvNameLabel.setText(isSeries ? "Series Name *" : "Movie Name *");
         etMovieName.setHint(isSeries ? "e.g. Breaking Bad" : "e.g. Inception");
-        tvScreenTitle.setText(isSeries ? "Add New Series" : "Add New Movie");
+
+        if (isEditMode) {
+            tvScreenTitle.setText(isSeries ? "Edit Series" : "Edit Movie");
+            btnSaveMovie.setText(isSeries ? "Update Series" : "Update Movie");
+        } else {
+            tvScreenTitle.setText(isSeries ? "Add New Series" : "Add New Movie");
+            btnSaveMovie.setText(isSeries ? "Save Series" : "Save Movie");
+        }
     }
 
     /**
@@ -217,6 +326,21 @@ public class AddMovieActivity extends AppCompatActivity {
 
         // Create new Movie object
         Movie newMovie = new Movie(name, genre, year, status, favourite, type, industry, rating);
+
+        if (isEditMode) {
+            // Update the existing row instead of inserting a new one
+            newMovie.setId(editingId);
+            boolean isUpdated = databaseHelper.updateMovie(newMovie);
+
+            if (isUpdated) {
+                String label = rbSeries.isChecked() ? "Series" : "Movie";
+                Toast.makeText(this, label + " updated successfully!", Toast.LENGTH_SHORT).show();
+                finish();
+            } else {
+                Toast.makeText(this, "Failed to update. Please try again.", Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
 
         // Insert into SQLite database
         boolean isInserted = databaseHelper.insertMovie(newMovie);

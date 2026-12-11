@@ -544,17 +544,20 @@ Existing rows become movies with a Hollywood industry, so nothing is lost.
 - `SeriesActivity` + `activity_series.xml` mirror the All Movies screen: live search, empty state, RecyclerView, FAB, and the same three item actions.
 - `btnNavSeries` was added to all five list screens so the Series tab is reachable everywhere.
 - Navigation bar buttons now use `Widget.Cinetrack.NavButton` (0 min-width, no insets, 11sp, no all-caps, single line) so five labels fit on narrow screens without wrapping.
-- The **All** tab (`MainActivity`) now lists both movies and series (`getAllEntries()` / `searchAll()`); the **Series** tab lists only `type = 'Series'`.
+- The **Movies** tab (`MainActivity`) lists only `type = 'Movie'` (`getAllMovies()` / `searchMovies()`), mirroring the Series tab. The nav label for it changed from "All" to "Movies".
 - **Watchlist / Watched / Favourites** intentionally include both movies and series, because they are status views across the whole library.
-- Empty states in All read "No movies or series found" and the search empty state "No movies or series found matching …".
-- `MovieAdapter` renders `Genre • Year • Industry` for movies and `Genre • Industry` for series, plus a gold rating badge when rated.
+- Empty states in Movies read "No movies found" and the search empty state "No movies found matching …".
+- `MovieAdapter` renders `Genre • Year • Industry` for movies (year omitted when unset) and `Genre • Industry` for series, plus a gold rating badge when rated.
+- Tapping anywhere on a card opens the same form in **edit mode** (`AddMovieActivity.EXTRA_ID`): every field is prefilled, the title becomes "Edit Movie"/"Edit Series", and saving calls `updateMovie()` instead of inserting. This works from every list screen (Movies, Series, Watchlist, Watched, Favourites).
 
 ### New database methods
-- `getAllEntries()` — every row, movies and series (used by the All tab)
-- `getAllMovies()` — `WHERE type = 'Movie'`
-- `getAllSeries()` — `WHERE type = 'Series'`
+- `getAllEntries()` — every row, movies and series (kept for future "everything" views)
+- `getAllMovies()` — `WHERE type = 'Movie'` (used by the Movies tab)
+- `getAllSeries()` — `WHERE type = 'Series'` (used by the Series tab)
 - `searchAll(query)` — name search across movies and series
 - `searchMovies(query)` / `searchSeries(query)` — name search scoped to one type
+- `getEntryById(id)` — one entry, used to prefill the edit form
+- `updateMovie(movie)` — updates every editable field of an existing row
 - `queryList(selection, args)` — shared SELECT + cursor mapping helper
 - `cursorToMovie(cursor)` — maps a row (including type/industry) to a `Movie`
 

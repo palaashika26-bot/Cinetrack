@@ -30,6 +30,7 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
         void onToggleFavourite(Movie movie);
         void onChangeStatus(Movie movie);
         void onDeleteMovie(Movie movie);
+        void onEditMovie(Movie movie);
     }
 
     // Constructor
@@ -89,6 +90,16 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
         } else {
             holder.btnFavourite.setImageResource(android.R.drawable.btn_star_big_off);
         }
+
+        // Click listener for the whole card: opens the entry for editing
+        holder.itemView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (actionListener != null) {
+                    actionListener.onEditMovie(movie);
+                }
+            }
+        });
 
         // Click listener for Favourite Star
         holder.btnFavourite.setOnClickListener(new View.OnClickListener() {

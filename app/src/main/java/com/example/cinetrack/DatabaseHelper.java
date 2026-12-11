@@ -143,7 +143,34 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{Movie.TYPE_SERIES, "%" + searchQuery + "%"});
     }
 
-    // 9. updateMovieStatus: Update the watch status ("Watchlist" or "Watched")
+    // 10. getEntryById: Retrieve one movie/series by its id
+    public Movie getEntryById(int movieId) {
+        ArrayList<Movie> matches = queryList(
+                COLUMN_ID + " = ?", new String[]{String.valueOf(movieId)});
+        return matches.isEmpty() ? null : matches.get(0);
+    }
+
+    // 11. updateMovie: Update every editable field of an existing entry
+    public boolean updateMovie(Movie movie) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+
+        values.put(COLUMN_NAME, movie.getName());
+        values.put(COLUMN_GENRE, movie.getGenre());
+        values.put(COLUMN_YEAR, movie.getReleaseYear());
+        values.put(COLUMN_STATUS, movie.getStatus());
+        values.put(COLUMN_FAVOURITE, movie.getFavourite());
+        values.put(COLUMN_TYPE, movie.getType());
+        values.put(COLUMN_INDUSTRY, movie.getIndustry());
+        values.put(COLUMN_RATING, movie.getRating());
+
+        int rowsAffected = db.update(TABLE_MOVIES, values,
+                COLUMN_ID + " = ?", new String[]{String.valueOf(movie.getId())});
+        db.close();
+        return rowsAffected > 0;
+    }
+
+    // 12. updateMovieStatus: Update the watch status ("Watchlist" or "Watched")
     public boolean updateMovieStatus(int movieId, String newStatus) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -154,7 +181,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return rowsAffected > 0;
     }
 
-    // 10. updateFavourite: Update the favourite status (1 for favourite, 0 for not)
+    // 13. updateFavourite: Update the favourite status (1 for favourite, 0 for not)
     public boolean updateFavourite(int movieId, int isFavourite) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -165,7 +192,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return rowsAffected > 0;
     }
 
-    // 11. deleteMovie: Delete an entry by movie_id
+    // 14. deleteMovie: Delete an entry by movie_id
     public boolean deleteMovie(int movieId) {
         SQLiteDatabase db = this.getWritableDatabase();
         int rowsDeleted = db.delete(TABLE_MOVIES, COLUMN_ID + " = ?", new String[]{String.valueOf(movieId)});

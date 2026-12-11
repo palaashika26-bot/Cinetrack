@@ -140,25 +140,25 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
     }
 
     /**
-     * Loads every saved movie and series from SQLite and displays them.
+     * Loads every saved movie from SQLite and displays them.
      */
     private void loadMoviesFromDatabase() {
-        movieList = databaseHelper.getAllEntries();
-        tvEmptyState.setText("No movies or series found.\nTap + to add one!");
+        movieList = databaseHelper.getAllMovies();
+        tvEmptyState.setText("No movies found.\nTap + to add a movie!");
         displayMovies(movieList);
     }
 
     /**
-     * Searches movies and series by name using SQLite LIKE and updates the list.
+     * Searches movies by name using SQLite LIKE and updates the list.
      */
     private void searchMovies(String query) {
         if (query.isEmpty()) {
             loadMoviesFromDatabase();
         } else {
-            movieList = databaseHelper.searchAll(query);
+            movieList = databaseHelper.searchMovies(query);
             displayMovies(movieList);
             if (movieList.isEmpty()) {
-                tvEmptyState.setText("No movies or series found matching \"" + query + "\"");
+                tvEmptyState.setText("No movies found matching \"" + query + "\"");
                 tvEmptyState.setVisibility(View.VISIBLE);
             }
         }
@@ -211,5 +211,13 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
         databaseHelper.deleteMovie(movie.getId());
         Toast.makeText(this, "Movie deleted!", Toast.LENGTH_SHORT).show();
         refreshMovies();
+    }
+
+    // Callback 4: Open the entry in the Add form for editing
+    @Override
+    public void onEditMovie(Movie movie) {
+        Intent intent = new Intent(MainActivity.this, AddMovieActivity.class);
+        intent.putExtra(AddMovieActivity.EXTRA_ID, movie.getId());
+        startActivity(intent);
     }
 }

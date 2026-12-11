@@ -164,4 +164,12 @@ public class WatchedActivity extends AppCompatActivity implements MovieAdapter.O
         Toast.makeText(this, "Movie deleted!", Toast.LENGTH_SHORT).show();
         loadWatchedMovies();
     }
+
+    // Action 4: Open the entry in the Add form for editing
+    @Override
+    public void onEditMovie(Movie movie) {
+        Intent intent = new Intent(WatchedActivity.this, AddMovieActivity.class);
+        intent.putExtra(AddMovieActivity.EXTRA_ID, movie.getId());
+        startActivity(intent);
+    }
 }

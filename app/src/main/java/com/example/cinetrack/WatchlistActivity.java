@@ -164,4 +164,12 @@ public class WatchlistActivity extends AppCompatActivity implements MovieAdapter
         Toast.makeText(this, "Movie deleted from Watchlist", Toast.LENGTH_SHORT).show();
         loadWatchlistMovies();
     }
+
+    // Action 4: Open the entry in the Add form for editing
+    @Override
+    public void onEditMovie(Movie movie) {
+        Intent intent = new Intent(WatchlistActivity.this, AddMovieActivity.class);
+        intent.putExtra(AddMovieActivity.EXTRA_ID, movie.getId());
+        startActivity(intent);
+    }
 }

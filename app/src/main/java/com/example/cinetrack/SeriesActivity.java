@@ -215,4 +215,12 @@ public class SeriesActivity extends AppCompatActivity implements MovieAdapter.On
         Toast.makeText(this, "Series deleted!", Toast.LENGTH_SHORT).show();
         refreshSeries();
     }
+
+    // Callback 4: Open the series in the Add form for editing
+    @Override
+    public void onEditMovie(Movie movie) {
+        Intent intent = new Intent(SeriesActivity.this, AddMovieActivity.class);
+        intent.putExtra(AddMovieActivity.EXTRA_ID, movie.getId());
+        startActivity(intent);
+    }
 }
