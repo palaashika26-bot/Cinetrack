@@ -532,6 +532,8 @@ Existing rows become movies with a Hollywood industry, so nothing is lost.
 - New **Type** radio group: Movie (default) / Series.
 - New **Industry** dropdown populated from `res/values/arrays.xml` (`industries`): Bollywood, Hollywood, Korean, Japanese, Anime, German, Other.
 - Selecting **Other** reveals a free-text `etCustomIndustry` field; the custom value is validated and saved as the entry's industry.
+- Release year is now **optional**: an empty field is stored as `0` and the year is simply omitted from the card. If entered, it must still be 1888–2100.
+- Choosing **Series** changes the field label to "Series Name", its hint to a series example, and the screen title to "Add New Series".
 - `AddMovieActivity.EXTRA_TYPE` lets another screen preselect the type; `SeriesActivity` passes `"Series"` so the FAB on the Series tab opens the form already set to Series.
 
 ### New Series section

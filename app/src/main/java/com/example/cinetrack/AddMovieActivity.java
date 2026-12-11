@@ -9,7 +9,9 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -27,6 +29,9 @@ public class AddMovieActivity extends AppCompatActivity {
     private EditText etMovieName;
     private EditText etGenre;
     private EditText etReleaseYear;
+    private TextView tvNameLabel;
+    private TextView tvScreenTitle;
+    private RadioGroup rgType;
     private RadioButton rbMovie;
     private RadioButton rbSeries;
     private RadioButton rbWatchlist;
@@ -52,6 +57,9 @@ public class AddMovieActivity extends AppCompatActivity {
         etMovieName = findViewById(R.id.etMovieName);
         etGenre = findViewById(R.id.etGenre);
         etReleaseYear = findViewById(R.id.etReleaseYear);
+        tvNameLabel = findViewById(R.id.tvNameLabel);
+        tvScreenTitle = findViewById(R.id.tvScreenTitle);
+        rgType = findViewById(R.id.rgType);
         rbMovie = findViewById(R.id.rbMovie);
         rbSeries = findViewById(R.id.rbSeries);
         rbWatchlist = findViewById(R.id.rbWatchlist);
@@ -90,6 +98,15 @@ public class AddMovieActivity extends AppCompatActivity {
             rbSeries.setChecked(true);
         }
 
+        // Switch the name label / title between Movie and Series
+        rgType.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(RadioGroup group, int checkedId) {
+                updateTypeLabels();
+            }
+        });
+        updateTypeLabels();
+
         // Back button click listener
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -105,6 +122,16 @@ public class AddMovieActivity extends AppCompatActivity {
                 saveMovieToDatabase();
             }
         });
+    }
+
+    /**
+     * Updates the name field label, hint and screen title for the selected type.
+     */
+    private void updateTypeLabels() {
+        boolean isSeries = rbSeries.isChecked();
+        tvNameLabel.setText(isSeries ? "Series Name *" : "Movie Name *");
+        etMovieName.setHint(isSeries ? "e.g. Breaking Bad" : "e.g. Inception");
+        tvScreenTitle.setText(isSeries ? "Add New Series" : "Add New Movie");
     }
 
     /**
@@ -130,26 +157,21 @@ public class AddMovieActivity extends AppCompatActivity {
             return;
         }
 
-        // Validation 3: Check if Release Year is empty
-        if (yearStr.isEmpty()) {
-            etReleaseYear.setError("Release year is required!");
-            etReleaseYear.requestFocus();
-            return;
-        }
-
-        // Validation 4: Parse release year and check valid range
-        int year;
-        try {
-            year = Integer.parseInt(yearStr);
-            if (year < 1888 || year > 2100) {
-                etReleaseYear.setError("Please enter a valid year (1888 - 2100)");
+        // Release year is optional: empty is stored as 0 ("not specified")
+        int year = 0;
+        if (!yearStr.isEmpty()) {
+            try {
+                year = Integer.parseInt(yearStr);
+                if (year < 1888 || year > 2100) {
+                    etReleaseYear.setError("Please enter a valid year (1888 - 2100)");
+                    etReleaseYear.requestFocus();
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                etReleaseYear.setError("Invalid year format!");
                 etReleaseYear.requestFocus();
                 return;
             }
-        } catch (NumberFormatException e) {
-            etReleaseYear.setError("Invalid year format!");
-            etReleaseYear.requestFocus();
-            return;
         }
 
         // Determine type: Movie or Series
