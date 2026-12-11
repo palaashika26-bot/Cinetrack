@@ -2,9 +2,12 @@
 <resources>
     <!-- Industry / kind options shown in the Add screen -->
     <string-array name="industries">
-        <item>Hollywood</item>
         <item>Bollywood</item>
+        <item>Hollywood</item>
         <item>Korean</item>
+        <item>Japanese</item>
+        <item>Anime</item>
+        <item>German</item>
         <item>Other</item>
     </string-array>
 </resources>

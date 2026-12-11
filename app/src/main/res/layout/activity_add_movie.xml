@@ -168,6 +168,21 @@
             android:padding="14dp"
             android:spinnerMode="dropdown" />
 
+        <!-- Shown only when "Other" is selected in the Industry dropdown -->
+        <EditText
+            android:id="@+id/etCustomIndustry"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@color/card_background"
+            android:hint="Enter your industry / kind"
+            android:inputType="textCapWords"
+            android:padding="14dp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
         <!-- Watch Status Section -->
         <TextView
             android:layout_width="wrap_content"

@@ -2,6 +2,7 @@ package com.example.cinetrack;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -31,6 +32,7 @@ public class AddMovieActivity extends AppCompatActivity {
     private RadioButton rbWatchlist;
     private RadioButton rbWatched;
     private Spinner spIndustry;
+    private EditText etCustomIndustry;
     private CheckBox cbFavourite;
     private Button btnSaveMovie;
     private ImageView btnBack;
@@ -55,6 +57,7 @@ public class AddMovieActivity extends AppCompatActivity {
         rbWatchlist = findViewById(R.id.rbWatchlist);
         rbWatched = findViewById(R.id.rbWatched);
         spIndustry = findViewById(R.id.spIndustry);
+        etCustomIndustry = findViewById(R.id.etCustomIndustry);
         cbFavourite = findViewById(R.id.cbFavourite);
         btnSaveMovie = findViewById(R.id.btnSaveMovie);
         btnBack = findViewById(R.id.btnBack);
@@ -64,6 +67,23 @@ public class AddMovieActivity extends AppCompatActivity {
                 this, R.array.industries, android.R.layout.simple_spinner_item);
         industryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spIndustry.setAdapter(industryAdapter);
+
+        // Show a free-text box when the user picks "Other"
+        spIndustry.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                boolean isOther = "Other".equals(parent.getItemAtPosition(position).toString());
+                etCustomIndustry.setVisibility(isOther ? View.VISIBLE : View.GONE);
+                if (!isOther) {
+                    etCustomIndustry.setText("");
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                etCustomIndustry.setVisibility(View.GONE);
+            }
+        });
 
         // If we came from the Series screen, preselect "Series"
         if (Movie.TYPE_SERIES.equals(getIntent().getStringExtra(EXTRA_TYPE))) {
@@ -135,8 +155,17 @@ public class AddMovieActivity extends AppCompatActivity {
         // Determine type: Movie or Series
         String type = rbSeries.isChecked() ? Movie.TYPE_SERIES : Movie.TYPE_MOVIE;
 
-        // Selected industry from the dropdown
+        // Selected industry from the dropdown; "Other" uses the free-text box
         String industry = spIndustry.getSelectedItem().toString();
+        if ("Other".equals(industry)) {
+            String customIndustry = etCustomIndustry.getText().toString().trim();
+            if (customIndustry.isEmpty()) {
+                etCustomIndustry.setError("Please enter your industry / kind");
+                etCustomIndustry.requestFocus();
+                return;
+            }
+            industry = customIndustry;
+        }
 
         // Determine watch status ("Watched" or "Watchlist")
         String status = rbWatched.isChecked() ? "Watched" : "Watchlist";

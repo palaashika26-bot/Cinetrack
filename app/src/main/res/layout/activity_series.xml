@@ -68,7 +68,7 @@
             android:layout_weight="1"
             android:text="All"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
 
         <Button
             android:id="@+id/btnNavWatchlist"
@@ -78,7 +78,7 @@
             android:layout_weight="1"
             android:text="Watchlist"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
 
         <Button
             android:id="@+id/btnNavWatched"
@@ -88,7 +88,7 @@
             android:layout_weight="1"
             android:text="Watched"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
 
         <Button
             android:id="@+id/btnNavFavourites"
@@ -98,7 +98,7 @@
             android:layout_weight="1"
             android:text="Favourites"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
 
         <Button
             android:id="@+id/btnNavSeries"
@@ -108,7 +108,7 @@
             android:layout_weight="1"
             android:text="Series"
             android:textColor="@color/gold_accent"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
     </LinearLayout>

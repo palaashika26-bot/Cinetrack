@@ -530,16 +530,17 @@ Existing rows become movies with a Hollywood industry, so nothing is lost.
 
 ### Add screen
 - New **Type** radio group: Movie (default) / Series.
-- New **Industry** dropdown populated from `res/values/arrays.xml` (`industries`).
+- New **Industry** dropdown populated from `res/values/arrays.xml` (`industries`): Bollywood, Hollywood, Korean, Japanese, Anime, German, Other.
+- Selecting **Other** reveals a free-text `etCustomIndustry` field; the custom value is validated and saved as the entry's industry.
 - `AddMovieActivity.EXTRA_TYPE` lets another screen preselect the type; `SeriesActivity` passes `"Series"` so the FAB on the Series tab opens the form already set to Series.
 
 ### New Series section
 - `SeriesActivity` + `activity_series.xml` mirror the All Movies screen: live search, empty state, RecyclerView, FAB, and the same three item actions.
 - `btnNavSeries` was added to all five list screens so the Series tab is reachable everywhere.
-- Navigation bar buttons now use `Widget.Cinetrack.NavButton` (0 min-width, no insets) so five labels fit on narrow screens.
+- Navigation bar buttons now use `Widget.Cinetrack.NavButton` (0 min-width, no insets, 11sp, no all-caps, single line) so five labels fit on narrow screens without wrapping.
 - The **Movies** tab (`MainActivity`) still shows only `type = 'Movie'`; it is unchanged apart from the extra nav button.
 - **Watchlist / Watched / Favourites** intentionally include both movies and series, because they are status views across the whole library.
-- `MovieAdapter` now renders `Genre • Year • Industry` on each card.
+- `MovieAdapter` renders `Genre • Year • Industry` for movies and `Genre • Industry` for series.
 
 ### New database methods
 - `getAllMovies()` — `WHERE type = 'Movie'`
